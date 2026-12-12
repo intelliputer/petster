@@ -160,12 +160,12 @@ function buildBank(bank) {
   a.short(0xec, "delayOuter");   // DJNZ R4
   a.simple(0x83);                 // RET
 
-  // 4800 baud, 8-N-1 transmit. The established 9600-baud loop counts from
-  // the bundled 8048 SBC source are doubled for this 11 MHz first test.
+  // 4800 baud, 8-N-1 transmit at the board's 11.000 MHz crystal. An MCS-48
+  // instruction cycle is 15 oscillator periods, so one bit is 152.78 cycles.
   a.label("putch");
   a.imm(0x9a, 0x7f);              // start bit low: ANL P2,#7fh
   a.imm(0xbe, 0x08);              // MOV R6,#8
-  a.imm(0xbf, 60); a.selfDjnz(7); // start-bit delay
+  a.imm(0xbf, 73); a.selfDjnz(7); // 153 cycles to first data-bit edge
   a.simple(0x00);                 // NOP
   a.label("txBit");
   a.short(0x12, "txOne");        // JB0
@@ -175,11 +175,11 @@ function buildBank(bank) {
   a.imm(0x8a, 0x80);
   a.label("txShift");
   a.simple(0x77);                 // RR A
-  a.imm(0xbf, 58); a.selfDjnz(7); // data-bit delay
+  a.imm(0xbf, 72); a.selfDjnz(7); // 152/154 cycles per data bit
   a.short(0xee, "txBit");        // DJNZ R6
   a.simple(0x00); a.simple(0x00);
   a.imm(0x8a, 0x80);              // stop bit high
-  a.imm(0xbf, 36); a.selfDjnz(7); // half-stop delay before return
+  a.imm(0xbf, 73); a.selfDjnz(7); // at least one full stop-bit interval
   a.simple(0x83);
 
   // Wait for a start bit on T0, receive 8-N-1 at 4800 baud, then return A.
@@ -187,9 +187,9 @@ function buildBank(bank) {
   a.short(0x36, "getch");        // JT0: wait while input idles high
   a.simple(0x27);                 // CLR A
   a.imm(0xbe, 0x08);
-  a.imm(0xbf, 36); a.selfDjnz(7); // half-bit delay
+  a.imm(0xbf, 111); a.selfDjnz(7); // first data-bit centre, 1.5 bits later
   a.label("rxBit");
-  a.imm(0xbf, 58); a.selfDjnz(7);
+  a.imm(0xbf, 72); a.selfDjnz(7); // 154/156 cycles between samples
   a.short(0x26, "rxZero");       // JNT0
   a.imm(0x43, 0x01);              // ORL A,#01h
   a.long(0x04, "rxShift");
@@ -198,7 +198,7 @@ function buildBank(bank) {
   a.label("rxShift");
   a.simple(0x77);                 // RR A
   a.short(0xee, "rxBit");
-  a.imm(0xbf, 36); a.selfDjnz(7); // finish stop-bit interval
+  a.imm(0xbf, 73); a.selfDjnz(7); // finish stop-bit interval
   a.simple(0x83);
 
   a.org(0x300);

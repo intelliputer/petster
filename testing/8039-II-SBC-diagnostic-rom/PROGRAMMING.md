@@ -4,9 +4,9 @@ This procedure will program the first-test image for the 8039-II SBC into the
 M27C128-10F1 (U3). It validates the transfer and EPROM contents; it does not
 by itself prove that the firmware runs correctly on the board.
 
-**Hold point:** the present image is a manually opcode-emitted candidate. Do
-not proceed until it has been independently assembled and compared
-byte-for-byte, as described in the diagnostic directory README.
+**Release gate:** run `./build-native-asm48-image.sh` in this directory before
+copying the files. The release binary must be built from the native asm48
+source, and its SHA-256 must match the value below.
 
 ## Image to transfer
 
@@ -22,7 +22,7 @@ The `.bin` is the file to load into the programmer. It is a raw, full 16 KiB
 Expected SHA-256:
 
 ```text
-0a79f3ad90c3369d2591552cd8acb71e5fdea826769fbb0c64111552b1670f8c
+bfd6230959b80972e820262f85d04cd1b2a5a9d25e0737b2398c2d0242e6b415
 ```
 
 Check it before programming:

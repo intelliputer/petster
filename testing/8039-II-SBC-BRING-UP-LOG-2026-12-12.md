@@ -1,6 +1,31 @@
 # 8039-II SBC bring-up log — 2026-12-12
 
 This is the working record for first power-up of the assembled 8039-II SBC.
+
+## Diagnostic EPROM release gate
+
+The first-test external-ROM image is now built from native `asm48` source and
+is ready for programming only after the reproducible gate in
+[`8039-II-SBC-diagnostic-rom/`](8039-II-SBC-diagnostic-rom/) passes:
+
+```sh
+cd testing/8039-II-SBC-diagnostic-rom
+./verify-native-asm48-image.sh
+```
+
+The gate confirms a 16,384-byte four-bank image, its per-bank POST identifiers,
+the native-assembler/manual-emitter byte comparison, and the uCsim reset path.
+The release hash is:
+
+```text
+bfd6230959b80972e820262f85d04cd1b2a5a9d25e0737b2398c2d0242e6b415
+```
+
+The fitted FOXSLF/111-20 is an **11.000 MHz** crystal. The P2.7 software UART
+is calculated for 4,800 baud at this actual crystal frequency; use 4,800 8-N-1
+at the FTDI terminal. uCsim 0.9.12 validates reset and entry but has a `DJNZ`
+simulation defect, so it cannot validate completion of the firmware's delay
+loops. Timing must be confirmed on the physical board at the first EPROM run.
 Add measurements, photographs, and scope captures as they are taken.
 
 ## Configuration

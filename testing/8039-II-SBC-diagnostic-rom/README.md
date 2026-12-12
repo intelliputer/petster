@@ -23,25 +23,34 @@ SHA-256 verification record are present in this directory.
 
 ## Build
 
-Run:
+Build the release image from the native MCS-48 source:
 
 ```sh
-node build-diagnostic-rom.js
+./build-native-asm48-image.sh
 ```
 
-The build emits a raw 16,384-byte binary for the programmer, an Intel HEX
-equivalent, and a SHA-256 sidecar. The diagnostic uses the 11 MHz clock and
-transmits 8-N-1 software UART data on P2.7 at a nominal 4,800 baud. The FTDI
+This requires `asm48` from the sibling `toolchains/mcs-48` repository (or an
+`ASM48=/path/to/asm48` override) and GNU `objcopy`. The build emits a raw
+16,384-byte binary for the programmer, an Intel HEX equivalent, and a SHA-256
+sidecar. The fitted FOXSLF/111-20 is an **11.000 MHz**
+crystal. The diagnostic's bit delays are calculated for that frequency and
+transmit 8-N-1 software UART data on P2.7 at nominal 4,800 baud. The FTDI
 terminal must use 4,800 baud, 8 data bits, no parity, and one stop bit.
 
 ## Acceptance boundary
 
-`build-diagnostic-rom.js` is a deliberately small, manually opcode-emitting
-candidate generator, not a replacement for a production MCS-48 assembler.
-Its local structural checks validate image size, branch placement, and the
-published hash only. Do **not** program U3 from this candidate until an
-independent MCS-48 assembly has produced byte-for-byte identical output (and,
-preferably, an 8048 simulator has exercised its reset path and serial/GPIO
-code). The repository archives include AS48 at
-`tools/8048/as48_111.zip` and an Avocet assembler/simulator set at
-`tools/Avocet/asm8048.zip` for that validation.
+The bank-specific `.asm` files and shared `.inc` file are the authoritative
+source. `build-diagnostic-rom.js` remains as an independent, manual-opcode
+cross-check; it must produce an identical image but is not the release build.
+
+Run the complete reproducible release gate with:
+
+```sh
+./verify-native-asm48-image.sh
+```
+
+It builds natively, compares the independently emitted image byte-for-byte,
+checks every bank identifier and image length/hash, and uses uCsim for the
+reset/entry path. uCsim 0.9.12 has a `DJNZ` defect that prevents reliable
+execution of the diagnostic's intentional delay loops; it is not used here to
+validate the UART timing or full loop completion.
