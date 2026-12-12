@@ -81,3 +81,14 @@ this direct AD2 measurement.
 3. Program and verify the diagnostic image in the 27C128.
 4. Fit U3, retaining the jumper settings above, and perform the first
    external-ROM execution test.
+
+## Diagnostic-ROM preparation
+
+A candidate image is now built in
+[`8039-II-SBC-diagnostic-rom/`](8039-II-SBC-diagnostic-rom/):
+`8039-II-SBC-first-test-27C128.bin` is 16,384 bytes and contains four
+independently addressed 4 KiB images. Its source and SHA-256 sidecar are in
+the same directory. The image has passed structural checks only; an
+independent MCS-48 assembly and byte-for-byte comparison, programmer read-back
+verification, and the first external-ROM execution test remain required before
+it is accepted.
